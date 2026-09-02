@@ -1,0 +1,61 @@
+[project]
+name = "stream-fraud-triage"
+version = "0.1.0"
+description = "Event-driven transaction triage: deterministic rules own the decision, the LLM only writes the analyst narrative."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Arun Kota" }]
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.8",
+    "pydantic-settings>=2.4",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+# Kafka is optional so the repo installs, tests and lints with no broker and no
+# C library on the machine. `FRAUD_BUS=kafka` requires it; `memory` does not.
+kafka = ["confluent-kafka>=2.5"]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5.0",
+    "ruff>=0.6",
+    "mypy>=1.11",
+]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "C4", "ARG", "RET"]
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+# Every rule predicate takes the same (transaction, features) signature so the
+# engine can call them uniformly; some predicates only need one of the two.
+"src/fraud_triage/rules.py" = ["ARG005"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+asyncio_mode = "auto"
+addopts = "-q"
+
+[tool.mypy]
+python_version = "3.11"
+packages = ["fraud_triage"]
+mypy_path = "src"
+ignore_missing_imports = true
+warn_unused_ignores = true

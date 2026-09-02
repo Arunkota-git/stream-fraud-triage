@@ -1,0 +1,35 @@
+# Local stack: Redpanda (Kafka API) plus the triage service.
+#
+# Redpanda rather than Kafka + ZooKeeper because it is one container, speaks
+# the same protocol, and starts in about two seconds — a local stack nobody
+# waits for is a local stack everybody uses.
+services:
+  redpanda:
+    image: redpandadata/redpanda:v24.2.7
+    command:
+      - redpanda start
+      - --smp 1
+      - --overprovisioned
+      - --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr internal://redpanda:9092,external://localhost:19092
+    ports:
+      - "19092:19092"
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  triage:
+    build: .
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    environment:
+      FRAUD_BUS: kafka
+      FRAUD_KAFKA_BOOTSTRAP: redpanda:9092
+      FRAUD_NARRATOR: template
+      FRAUD_REVIEW_SCORE: "40"
+      FRAUD_BLOCK_SCORE: "70"
+    ports:
+      - "8000:8000"
