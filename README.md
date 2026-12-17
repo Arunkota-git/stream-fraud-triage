@@ -1,5 +1,7 @@
 # stream-fraud-triage
 
+**Live demo:** https://stream-fraud-triage.onrender.com (interactive API docs: https://stream-fraud-triage.onrender.com/docs)
+
 **Deterministic rules decide. The LLM only writes the note the analyst reads.**
 An event-driven transaction triage pipeline with streaming velocity features, idempotent
 consumption, a dead-letter queue, and a labelled simulator that measures the rule set instead of
