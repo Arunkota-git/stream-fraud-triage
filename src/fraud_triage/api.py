@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, RedirectResponse
 
 from .bus import InMemoryBus
 from .config import get_settings
@@ -28,7 +28,11 @@ app = FastAPI(
 )
 
 
-@app.get("/healthz")
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+        return RedirectResponse(url="/docs")
+    
+    @app.get("/healthz")
 def healthz() -> dict[str, Any]:
     return {
         "status": "ok",
